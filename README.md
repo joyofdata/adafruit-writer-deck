@@ -7,6 +7,11 @@ USB Host, with a small OLED showing what is typed.
 stored in the Feather's flash; plugging the deck into a computer turns it into
 a USB drive with the text files.
 
+
+USB drive mode             |  Typing mode
+:-------------------------:|:-------------------------:
+![](usb-drive-mode.jpg)    |  ![](typing-mode.jpg)
+
 ## Using it
 
 **Writing** (on battery or a power bank, no computer connected): just type.
