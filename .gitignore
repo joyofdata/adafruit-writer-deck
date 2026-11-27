@@ -1,0 +1,15 @@
+# Build output (arduino-cli --build-path build / --export-binaries)
+build/
+*.bin
+*.uf2
+*.elf
+*.hex
+*.map
+
+# Editors / OS
+.vscode/
+*.swp
+.DS_Store
+
+# Personal Claude Code settings (shared ones live in .claude/settings.json)
+.claude/settings.local.json

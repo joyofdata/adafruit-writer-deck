@@ -1,0 +1,35 @@
+# Arduino sketch project file: replaces the board settings you would otherwise
+# pick in the Arduino IDE "Tools" menu, and pins exact versions of the board
+# package and libraries so every build uses the same code.
+#
+# Used automatically by `arduino-cli compile` / `arduino-cli upload` in this
+# folder (see default_profile below).
+#
+# FQBN = Fully Qualified Board Name: vendor:architecture:board:options
+#   freq=120          CPU speed 120 MHz (PIO USB needs a multiple of 12 MHz)
+#   usbstack=tinyusb  USB stack "Adafruit TinyUSB" (needed for USB host)
+#   flash=8388608_2097152
+#                     8 MB flash, of which 2 MB are reserved for files
+#                     (1 MB LittleFS + 1 MB FAT drive, see src/storage.cc).
+#                     Uploading a new sketch does not touch this area.
+# List all options with:
+#   arduino-cli board details -b rp2040:rp2040:adafruit_feather_usb_host
+#
+# Adafruit TinyUSB Library and LittleFS are bundled with the rp2040 platform
+# and therefore not listed under libraries.
+
+profiles:
+  feather:
+    fqbn: rp2040:rp2040:adafruit_feather_usb_host:freq=120,usbstack=tinyusb,flash=8388608_2097152
+    platforms:
+      - platform: rp2040:rp2040 (6.3.0)
+        platform_index_url: https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json
+    libraries:
+      - Pico PIO USB (0.7.3)
+      - Adafruit SSD1306 (2.5.17)
+      - Adafruit GFX Library (1.12.6)
+      - Adafruit BusIO (1.17.4)
+      - Adafruit SPIFlash (5.1.1)
+      - SdFat - Adafruit Fork (2.3.103)
+
+default_profile: feather
