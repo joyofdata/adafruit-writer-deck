@@ -3,9 +3,11 @@
 A minimal "writer deck": a USB keyboard connected to an Adafruit Feather RP2040
 USB Host, with a small OLED showing what is typed.
 
-**Current state (iteration 3):** append-only writing. Everything typed is
-stored in the Feather's flash; plugging the deck into a computer turns it into
-a USB drive with the text files.
+The small display is an intentional restriction serving a couple of purposes:
+
+- the device is about writing creatively, not about editing.
+- the small display allows for a smaller battery and overall smaller dimensions.
+- it's more difficult for bystanders to read what you are writing when you do so in public.
 
 
 USB drive mode             |  Typing mode
@@ -21,7 +23,7 @@ only those still visible on the display (at most 10 in a row); older text
 stays as it is. The display shows:
 
 ```
- last 10 characters         (√ = Enter, ☺ = no glyph, e.g. €)
+[last 10 characters]         (√ = newline/Enter, ☺ = no glyph, e.g. €)
 
 #03  1234  +5
 ```
@@ -29,7 +31,7 @@ stays as it is. The display shows:
 - `#03` – session number; the text goes to the file `TEXT0003.TXT`.
   Each power-on starts a new session (the file is only created with the first
   save, so a session without typing leaves no file and its number is reused).
-- `1234` – characters really saved (counted by reading the file back).
+- `1234` – characters saved (counted by reading the file back).
 - `+5` – characters typed but not saved yet. Text is saved 2 seconds after
   the last key (or after 100 characters). When it shows `+0`, everything is
   safe and the deck can be switched off.
