@@ -15,6 +15,11 @@ Claude Code, and reviews every change to understand it.
     keyboard gets no power at all.
   - USB-C port = USB device to the computer (Serial for debug output).
 - SSD1306 OLED 128x32 monochrome, I2C address `0x3C`, on `Wire` (SDA GPIO 2, SCL GPIO 3).
+- MAX17048 fuel gauge breakout (Adafruit 5580), I2C address `0x36`, on the same STEMMA QT chain (Feather → gauge →
+  OLED). It sits in the battery line (LiPo → gauge JST → gauge JST → Feather BAT) and is powered by the LiPo: without
+  a LiPo (power bank only) it does not answer. All three setups occur: LiPo only, power bank + LiPo, power bank only.
+- On/off switch: slide switch between `EN` and GND (closed = off). EN disables the 3.3 V regulator, so it works on
+  battery and on a power bank; the LiPo keeps charging while off. No code involved.
 - USB keyboard, US or German layout (selected in code). It has no backlight (only a Caps Lock LED).
 
 ## Build / upload
@@ -62,6 +67,7 @@ Files:
 - `src/keyboard.h` / `src/keyboard.cc` – keycode + modifiers → Unicode character (`char16_t`), and newly pressed
   keys from a boot report (`CharactersFromReport`, state reset on keyboard mount with `Reset()`).
 - `src/storage.h` / `src/storage.cc` – LittleFS master copy, FAT drive, USB mass storage.
+- `src/battery.h` / `src/battery.cc` – LiPo charge from the MAX17048 (Adafruit MAX1704X library), read every 5 s.
 - `TODO.md` – ideas for later iterations.
 - `LICENSE` – GPL-3.0 text (see Working agreements).
 - Further splitting into files only when the owner asks for it.
@@ -74,7 +80,8 @@ Files:
 Runtime:
 - Core 1 (`setup1`/`loop1`): TinyUSB host on PIO USB. Callbacks `tuh_hid_mount_cb`,
   `tuh_hid_umount_cb`, `tuh_hid_report_received_cb` run here.
-- Core 0 (`setup`/`loop`): storage, display, USB drive (TinyUSB device side).
+- Core 0 (`setup`/`loop`): storage, display, fuel gauge, USB drive (TinyUSB device side). OLED and gauge share
+  `Wire`, so only core 0 may use I2C.
 - Handoff: core 1 pushes characters (`char16_t` in a `uint32_t`) with `rp2040.fifo.push_nb()`,
   core 0 reads with `pop_nb()`. Only core 0 touches the display and the file systems.
 - Modes (`loop()`): Writing → Transfer when a computer mounts the USB device
@@ -141,6 +148,13 @@ Display:
 - Layout: echo line = last 10 characters at text size 2 (rows 0–15, spans the width), empty gap
   (rows 16–23), status line at size 1 (row 24): `#session  saved  +pending`. The owner wants
   only a few characters visible.
+- Status line holds 21 characters (6 px each). Battery charge right-aligned, writing mode only: `87% `, `87%+` while
+  charging (charge rate > 1 %/h); the space keeps the number in place when charging starts or stops. Nothing without
+  gauge. No low-battery warning (owner's decision). Overlap with the left part (≥ 100,000 saved characters) is not
+  handled.
+- Fuel gauge: the library's `begin()` resets the gauge at every power-on, so the charge is re-estimated from the
+  battery voltage (owner accepted this over own register code, 2026-12-02). If `begin()` failed, the library's read
+  functions must not be called (they would use an object it never created).
 - Adafruit_SSD1306 already switches I2C to 400 kHz during `display()`.
 
 ## Working agreements
@@ -202,5 +216,6 @@ Display:
 2. ~~Better use of the display space~~ – iteration 3 (echo line + status line).
 3. ~~Storage of written text~~ – iteration 3 (LittleFS).
 4. ~~Retrieval via the USB-C port~~ – iteration 3 (USB drive, automatic transfer mode).
+5. ~~On/off switch and battery charge (MAX17048)~~ – iteration 4.
 
 Further ideas: see `TODO.md`.
