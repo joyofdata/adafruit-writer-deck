@@ -25,7 +25,7 @@ stays as it is. The display shows:
 ```
 [last 10 characters]         (√ = newline/Enter, ☺ = no glyph, e.g. €)
 
-#03  1234  +5
+#03  1234  +5          87%+
 ```
 
 - `#03` – session number; the text goes to the file `TEXT0003.TXT`.
@@ -35,6 +35,11 @@ stays as it is. The display shows:
 - `+5` – characters typed but not saved yet. Text is saved 2 seconds after
   the last key (or after 100 characters). When it shows `+0`, everything is
   safe and the deck can be switched off.
+- `87%` – charge of the LiPo, `87%+` while it is charging (e.g. from a power
+  bank; the number stays in place, the `+` takes the space to its right).
+  Shown about 5 seconds after switching on; nothing is shown when no
+  LiPo is connected. Right after switching on, the value is an estimate from
+  the battery voltage and can be a few percent off.
 - `ERROR` on the display: something went wrong, the second line says what.
   Typing is off until restart; check before writing on. The deck never tries
   to "repair" anything by itself (see "If the storage is unreadable" below).
@@ -59,7 +64,22 @@ writing part can only be tried on battery.
 
 - Adafruit Feather RP2040 with USB Type A Host
 - SSD1306 OLED 128x32, I2C (address 0x3C), via STEMMA QT
+- MAX17048 fuel gauge breakout (Adafruit 5580), I2C (address 0x36), via STEMMA QT
+- Slide switch (SPDT) for on/off
+- LiPo battery and/or a USB power bank on the USB-C port
 - USB keyboard, US or German layout
+
+**On/off switch:** connect the middle pin of the switch to the Feather's `EN`
+pin and one outer pin to `GND`. Switch closed = EN on GND = off. EN switches
+off the 3.3 V regulator, so this works both on battery and on a power bank.
+A LiPo keeps charging from a power bank while the deck is off.
+
+**Fuel gauge:** it sits in the battery line: LiPo → one JST socket of the
+gauge, its other JST socket → Feather `BAT` socket (cable with a JST-PH plug
+on both ends). Check the polarity of batteries not bought from Adafruit,
+some have the wires swapped. I2C chain: Feather → gauge → OLED (STEMMA QT).
+The gauge is powered by the LiPo, so with a power bank alone there is simply
+no charge display.
 
 ## Settings
 

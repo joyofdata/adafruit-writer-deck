@@ -22,8 +22,9 @@ void AddToEcho(char16_t c);
 // Removes the last character from the echo line and returns it, or returns 0 if the line is empty.
 char16_t RemoveFromEcho();
 
-// Shows the echo line and the status line "#session  saved  +pending".
-void DrawWriting(int session, int saved, int pending);
+// Shows the echo line and the status line "#session  saved  +pending", with the battery charge on the right
+// ("87% ", "87%+" while charging). A battery_percent of -1 (unknown) shows no charge.
+void DrawWriting(int session, int saved, int pending, int battery_percent, bool charging);
 
 // Shows a title in large text and a detail line below it. Neither pointer may be null.
 void DrawMessage(const char* title, const char* detail);

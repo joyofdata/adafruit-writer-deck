@@ -13,6 +13,7 @@
 #include <pio_usb.h>
 #include <stdio.h>
 
+#include "src/battery.h"
 #include "src/display.h"
 #include "src/keyboard.h"
 #include "src/storage.h"
@@ -43,9 +44,10 @@ uint32_t last_connected_ms = 0;
 // True only for a computer: chargers and power banks never mount the USB device.
 bool ComputerConnected() { return TinyUSBDevice.mounted() && !TinyUSBDevice.suspended(); }
 
-// Draws the echo line and the status line (session number, saved and pending characters).
+// Draws the echo line and the status line (session number, saved and pending characters, battery charge).
 void ShowWritingScreen() {
-  display::DrawWriting(storage::SessionNumber(), storage::SavedCharCount(), storage::PendingCharCount());
+  display::DrawWriting(storage::SessionNumber(), storage::SavedCharCount(), storage::PendingCharCount(),
+                       battery::Percent(), battery::Charging());
 }
 
 // Switches to error mode and shows the storage error on the display. Only call it after a storage error, so
@@ -94,6 +96,10 @@ void WritingStep() {
     changed = true;
   }
 
+  if (battery::Task()) {
+    changed = true;
+  }
+
   if (storage::Error() != nullptr) {
     EnterErrorMode();
     return;
@@ -119,7 +125,7 @@ void TransferStep() {
 
 }  // namespace
 
-// Runs once on core 0: starts Serial, the display and the storage.
+// Runs once on core 0: starts Serial, the display, the fuel gauge and the storage.
 void setup() {
   Serial.begin(115200);
 
@@ -128,6 +134,11 @@ void setup() {
     while (true) {
       delay(1000);
     }
+  }
+
+  // Not an error: on a power bank without LiPo there is no gauge, and the deck works without the charge.
+  if (!battery::Begin()) {
+    Serial.println("No fuel gauge found (no LiPo connected?), battery charge not shown.");
   }
 
   if (storage::Begin()) {

@@ -31,5 +31,6 @@ profiles:
       - Adafruit BusIO (1.17.4)
       - Adafruit SPIFlash (5.1.1)
       - SdFat - Adafruit Fork (2.3.103)
+      - Adafruit MAX1704X (1.0.3)
 
 default_profile: feather

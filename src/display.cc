@@ -9,6 +9,7 @@
 #include <Adafruit_SSD1306.h>
 #include <Arduino.h>
 #include <Wire.h>
+#include <stdio.h>
 
 namespace {
 
@@ -19,8 +20,9 @@ constexpr uint8_t kOledI2cAddress = 0x3C;
 
 // The built-in font is 6 pixels wide per character at text size 1. Ten characters at size 2 fill the
 // width; kEchoX centers them (4 pixels left over on each side).
+constexpr int kCharWidth = 6;
 constexpr int kEchoTextSize = 2;
-constexpr int kEchoCellWidth = 6 * kEchoTextSize;
+constexpr int kEchoCellWidth = kCharWidth * kEchoTextSize;
 constexpr int kEchoLength = kScreenWidth / kEchoCellWidth;
 constexpr int kEchoX = (kScreenWidth - kEchoLength * kEchoCellWidth) / 2;
 constexpr int kStatusY = 24;
@@ -103,7 +105,7 @@ char16_t display::RemoveFromEcho() {
   return removed;
 }
 
-void display::DrawWriting(int session, int saved, int pending) {
+void display::DrawWriting(int session, int saved, int pending, int battery_percent, bool charging) {
   oled.clearDisplay();
   for (int i = 0; i < kEchoLength; i++) {
     DrawEchoCharacter(kEchoX + i * kEchoCellWidth, echo[i]);
@@ -111,6 +113,15 @@ void display::DrawWriting(int session, int saved, int pending) {
   oled.setTextSize(1);
   oled.setCursor(0, kStatusY);
   oled.printf("#%02d  %d  +%d", session, saved, pending);
+
+  // The charge is right-aligned: it starts its length in characters before the right edge. A space in place of
+  // the "+" keeps the number in the same place when charging starts or stops.
+  if (battery_percent >= 0) {
+    char text[6];  // Longest is "100%+" plus the terminating zero.
+    int length = snprintf(text, sizeof(text), "%d%%%s", battery_percent, charging ? "+" : " ");
+    oled.setCursor(kScreenWidth - length * kCharWidth, kStatusY);
+    oled.print(text);
+  }
   oled.display();
 }
 
