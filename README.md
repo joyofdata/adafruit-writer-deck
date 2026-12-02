@@ -25,7 +25,7 @@ stays as it is. The display shows:
 ```
 [last 10 characters]         (√ = newline/Enter, ☺ = no glyph, e.g. €)
 
-#03  1234  +5          87%+
+#03 1234 +5      87%+
 ```
 
 - `#03` – session number; the text goes to the file `TEXT0003.TXT`.
@@ -68,6 +68,9 @@ writing part can only be tried on battery.
 - Slide switch (SPDT) for on/off
 - LiPo battery and/or a USB power bank on the USB-C port
 - USB keyboard, US or German layout
+
+![Wiring: switch on EN/GND, power bank or computer on USB-C, keyboard on USB-A, fuel gauge between LiPo and board,
+display chained to the gauge via I2C](wiring-diagram.svg)
 
 **On/off switch:** connect the middle pin of the switch to the Feather's `EN`
 pin and one outer pin to `GND`. Switch closed = EN on GND = off. EN switches
