@@ -12,7 +12,7 @@ The small display is an intentional restriction serving a couple of purposes:
 
 USB drive mode             |  Typing mode
 :-------------------------:|:-------------------------:
-![](usb-drive-mode.jpg)    |  ![](typing-mode.jpg)
+<img src="usb-drive-mode.jpg" height="300" />    |  <img src="typing-mode.jpg" height="300" />
 
 ## Using it
 
