@@ -157,6 +157,42 @@ Display:
   functions must not be called (they would use an object it never created).
 - Adafruit_SSD1306 already switches I2C to 400 kHz during `display()`.
 
+## Case (3D print, `case/`)
+
+OpenSCAD 2021.01 (`openscad` CLI). Three printed parts from a German print shop; nothing printed yet (untested).
+STL files are git-ignored. Claude exports them into the scratchpad when verification needs them, into `case/stl/` only
+when the owner asks.
+- `case_common.scad` – shared settings (inner 60 x 45 x 40 mm, walls/lids 2 mm, board position, fence, hooks) and
+  the shared lid parts; included by every other file. Never redefine its variable names in another file:
+  OpenSCAD evaluates a reassigned variable where it was first defined (`include`), which gives `undef`.
+- `box.scad`, `bottom_lid.scad` (Feather on 6 mm posts, Ø8 with a Ø5 top 2 mm for nearby solder joints, M2.5 nylon
+  screws, DIN 934 nuts in hex pockets; screw 9.2–9.5 mm), `top_lid.scad` (display) – one STL each, in print
+  orientation. `assembly.scad` – preview only.
+- `switch_holder.scad`, `display_holder.scad` – holder modules used by the box / top lid, plus test pieces.
+- Lids (owner's design, 2026-12-06): 4 snap hooks each, 2 front + 2 back (arm 7 x 1 x 15 mm, nose 2 mm deep with a
+  45° slope on top), clicking into plain 7 x 7 mm holes. Pushed straight on; opened by pushing the 2 noses of one
+  side in with the thumbs, then the lid turns about its other edge and the far hooks come free (simulated). Tilting
+  a lid in does not work with hooks this tall: the far hooks swing out behind the wall. The two lids' hooks overlap
+  in height, so they sit at different x (bottom lid 30 ± 12, top lid 30 ± 24). Switch vertical on the left wall
+  above USB-C.
+- Print orientation: box standing on its bottom edge (never turned over: the switch holder's 45° parts need it),
+  lids outside face down, no supports, PETG. Accepted exception: the hook noses' flat undersides are 2 mm
+  overhangs.
+- Battery (803040, 41 x 30 x 9) stands loose on its long edge behind the board, right of its plug, against the lid's
+  right fence (owner's decision, 2026-12-06): centred, the bottom lid's bent back hooks would hit it. Gauge loose
+  above the board.
+
+```bash
+# export STLs, only when the owner asks
+cd case && for f in box bottom_lid top_lid; do openscad -o stl/$f.stl $f.scad; done
+```
+
+Verification (Claude): render without warnings; collision check of the assembly against Adafruit's STEP models
+(`Adafruit_CAD_Parts` on GitHub) with build123d + trimesh/manifold3d; overhang check (down-facing faces > 45° must
+be bridges); hooks: a lid pulled 0.3 mm must catch at all 4 hooks, a lid turned open about one edge (other side's
+hooks pressed in) must not catch, and the bent arms (2 mm at the nose) must stay clear of board, battery and
+screws.
+
 ## Working agreements
 
 - **Keep the code as simple as possible.** Implement what the current iteration needs; no
