@@ -1,11 +1,11 @@
-# adafruit-writer-deck
+# Write-ahead Deck
 
 A minimal "writer deck": a USB keyboard connected to an Adafruit Feather RP2040
 USB Host, with a small OLED showing what is typed.
 
 The small display is an intentional restriction serving a couple of purposes:
 
-- the device is about writing creatively, not about editing.
+- the device is about writing creatively, not about editing. If you can't edit, then you don't have to worry about it.
 - the small display allows for a smaller battery and overall smaller dimensions.
 - it's more difficult for bystanders to read what you are writing when you do so in public.
 
@@ -83,6 +83,27 @@ on both ends). Check the polarity of batteries not bought from Adafruit,
 some have the wires swapped. I2C chain: Feather → gauge → OLED (STEMMA QT).
 The gauge is powered by the LiPo, so with a power bank alone there is simply
 no charge display.
+
+## Case Design
+
+3D-printed case in three parts (box, top lid with the display, bottom lid), designed in OpenSCAD. The sources are in
+`case/`.
+
+Assembled                                         | Top lid with display
+:------------------------------------------------:|:------------------------------------------------:
+<img src="case/photos/top.jpg" height="250" />    | <img src="case/photos/display.jpg" height="250" />
+**Board, switch and wiring in the box**           | **Bottom lid with nut pockets**
+<img src="case/photos/board.jpg" height="250" />  | <img src="case/photos/bottom.jpg" height="250" />
+
+I'm quite happy with the result. Material is PETG. I'm particularly positvely suprised about how stably the display 
+sits in its mount. Same for the main board. Overall just enough space to squeeze everything in. Hooks needed some
+filing for proper fit. Nuts and bolts for the main board are standard M2.5 nylon screws/bolts. Screw shaft: 12mm long.
+Nuts: 2mm thick and 5mm wide (edge to edge).
+
+Major short comings I'd adjust/change for next version:
+* Switch sits too loose in its pocket.
+* The 8 flexible hooks of the 2 lids should be shorter. 
+* USB-C hole in the case could be smaller.
 
 ## Settings
 
